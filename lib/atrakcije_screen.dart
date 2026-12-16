@@ -1,7 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/cupertino.dart'
     show CupertinoButton, showCupertinoModalPopup;
 import 'package:flutter/material.dart';
+import 'liquid_glass.dart';
 
 class Attraction {
   final String city;
@@ -102,37 +102,34 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
       builder: (context) {
         return Material(
           color: Colors.transparent,
-          child: Container(
-            margin: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(
-              top: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 210,
-                    width: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.asset(item.imagePath, fit: BoxFit.cover),
-                        Positioned(
-                          top: 12,
-                          right: 12,
-                          child: GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                shape: BoxShape.circle,
-                              ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LiquidGlassSurface(
+              borderRadius: 30,
+              blurSigma: 30,
+              tintOpacity: 0.78,
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 210,
+                      width: double.infinity,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(item.imagePath, fit: BoxFit.cover),
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: LiquidGlassButton(
+                              darkStyle: true,
+                              tintColor: Colors.black,
+                              tintOpacity: 0.35,
+                              padding: const EdgeInsets.all(7),
+                              onPressed: () => Navigator.pop(context),
                               child: const Icon(
                                 Icons.close_rounded,
                                 color: Colors.white,
@@ -140,72 +137,72 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.map_outlined,
-                              size: 14,
-                              color: _iosSecondary,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              '${item.city} · ${item.category}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.map_outlined,
+                                size: 14,
                                 color: _iosSecondary,
-                                letterSpacing: 0.4,
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          item.title,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: _iosLabel,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          item.description,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: _iosSecondary,
-                            height: 1.45,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: double.infinity,
-                          child: CupertinoButton(
-                            color: _iosBlue,
-                            borderRadius: BorderRadius.circular(16),
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text(
-                              'Zatvori',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
+                              const SizedBox(width: 5),
+                              Text(
+                                '${item.city} · ${item.category}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: _iosSecondary,
+                                  letterSpacing: 0.4,
+                                ),
                               ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            item.title,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: _iosLabel,
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+                          Text(
+                            item.description,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: _iosSecondary,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          SizedBox(
+                            width: double.infinity,
+                            child: CupertinoButton(
+                              color: _iosBlue,
+                              borderRadius: BorderRadius.circular(18),
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text(
+                                'Zatvori',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -217,6 +214,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       backgroundColor: Colors.white,
       body: Center(
         child: ConstrainedBox(
@@ -228,12 +226,12 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
                 child: _buildCurrentTab(),
               ),
               Positioned(
-                left: 32,
-                right: 32,
+                left: 30,
+                right: 30,
                 bottom: 20,
                 child: SafeArea(
                   top: false,
-                  child: _buildFloatingGlassTabBar(),
+                  child: _buildFloatingLiquidGlassTabBar(),
                 ),
               ),
             ],
@@ -276,39 +274,29 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
 
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 115),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 118),
       children: [
-        // Top-right circular search button
+        // Top-right Liquid Glass circular search button
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: IconButton(
-                onPressed: () {
-                  setState(() {
-                    _showSearch = !_showSearch;
-                    if (!_showSearch) {
-                      _searchQuery = '';
-                      _searchController.clear();
-                    }
-                  });
-                },
-                icon: Icon(
-                  _showSearch ? Icons.close_rounded : Icons.search_rounded,
-                  color: _iosLabel,
-                  size: 22,
-                ),
+            LiquidGlassButton(
+              borderRadius: 999,
+              padding: const EdgeInsets.all(11),
+              tintOpacity: 0.72,
+              onPressed: () {
+                setState(() {
+                  _showSearch = !_showSearch;
+                  if (!_showSearch) {
+                    _searchQuery = '';
+                    _searchController.clear();
+                  }
+                });
+              },
+              child: Icon(
+                _showSearch ? Icons.close_rounded : Icons.search_rounded,
+                color: _iosLabel,
+                size: 22,
               ),
             ),
           ],
@@ -327,23 +315,24 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
 
         if (_showSearch) ...[
           const SizedBox(height: 12),
-          TextField(
-            controller: _searchController,
-            onChanged: (value) => setState(() => _searchQuery = value),
-            decoration: InputDecoration(
-              hintText: 'Pretraži atrakcije ili gradove...',
-              hintStyle: const TextStyle(color: _iosSecondary, fontSize: 15),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: _iosSecondary,
-                size: 20,
-              ),
-              filled: true,
-              fillColor: _iosGreyBg,
-              contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
+          LiquidGlassSurface(
+            borderRadius: 16,
+            blurSigma: 20,
+            tintColor: _iosGreyBg,
+            tintOpacity: 0.72,
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: const InputDecoration(
+                hintText: 'Pretraži atrakcije ili gradove...',
+                hintStyle: TextStyle(color: _iosSecondary, fontSize: 15),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: _iosSecondary,
+                  size: 20,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
@@ -351,7 +340,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
 
         const SizedBox(height: 14),
 
-        // Segmented category pill bar
+        // Liquid Glass segmented category pill bar
         _buildCategoryBar(),
 
         if (showFeatured) ...[
@@ -362,9 +351,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
         const SizedBox(height: 24),
 
         Text(
-          query.isNotEmpty
-              ? 'Rezultati pretrage'
-              : 'Popularno u blizini',
+          query.isNotEmpty ? 'Rezultati pretrage' : 'Popularno u blizini',
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -395,12 +382,19 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
   }
 
   Widget _buildCategoryBar() {
-    return Container(
+    return LiquidGlassSurface(
+      borderRadius: 999,
+      blurSigma: 18,
+      tintColor: _iosGreyBg,
+      tintOpacity: 0.78,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: _iosGreyBg,
-        borderRadius: BorderRadius.circular(999),
-      ),
+      shadows: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.05),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ],
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -410,7 +404,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
             return GestureDetector(
               onTap: () => setState(() => _selectedCategory = index),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
@@ -419,12 +413,18 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
                 decoration: BoxDecoration(
                   color: isSelected ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(999),
+                  border: isSelected
+                      ? Border.all(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          width: 0.8,
+                        )
+                      : null,
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.07),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ]
                       : null,
@@ -433,8 +433,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
                   _categories[index],
                   style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight:
-                        isSelected ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     color: _iosLabel,
                   ),
                 ),
@@ -486,50 +485,53 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
                 ),
               ),
 
-              // Top-left frosted "Izdvojeno" badge
+              // Top-left Liquid Glass "Izdvojeno" badge
               Positioned(
                 top: 14,
                 left: 14,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.25),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: const Text(
-                        'Izdvojeno',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                child: LiquidGlassSurface(
+                  darkStyle: true,
+                  borderRadius: 999,
+                  blurSigma: 18,
+                  tintColor: Colors.black,
+                  tintOpacity: 0.30,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 6,
+                  ),
+                  shadows: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                  child: const Text(
+                    'Izdvojeno',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
 
-              // Top-right info icon
+              // Top-right Liquid Glass info button
               Positioned(
-                top: 10,
-                right: 10,
-                child: IconButton(
+                top: 12,
+                right: 12,
+                child: LiquidGlassButton(
+                  darkStyle: true,
+                  borderRadius: 999,
+                  tintColor: Colors.black,
+                  tintOpacity: 0.28,
+                  padding: const EdgeInsets.all(7),
                   onPressed: () => _openDetails(item),
-                  icon: Icon(
+                  child: const Icon(
                     Icons.info_outline_rounded,
-                    color: Colors.white.withValues(alpha: 0.92),
-                    size: 22,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
               ),
@@ -671,7 +673,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
   Widget _buildMapPlaceholder() {
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 24, 18, 115),
+      padding: const EdgeInsets.fromLTRB(18, 24, 18, 118),
       children: [
         const Text(
           'Mapa',
@@ -721,7 +723,7 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
   Widget _buildHistoryTab() {
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(18, 24, 18, 115),
+      padding: const EdgeInsets.fromLTRB(18, 24, 18, 118),
       children: [
         const Text(
           'Historija',
@@ -758,86 +760,118 @@ class _AtrakcijeScreenState extends State<AtrakcijeScreen> {
     );
   }
 
-  Widget _buildFloatingGlassTabBar() {
+  Widget _buildFloatingLiquidGlassTabBar() {
     const items = [
-      (icon: Icons.auto_awesome_outlined, activeIcon: Icons.auto_awesome, label: 'Otkrij'),
-      (icon: Icons.map_outlined, activeIcon: Icons.map_rounded, label: 'Mapa'),
-      (icon: Icons.history_rounded, activeIcon: Icons.history_rounded, label: 'Historija'),
+      (
+        icon: Icons.auto_awesome_outlined,
+        activeIcon: Icons.auto_awesome,
+        label: 'Otkrij',
+      ),
+      (
+        icon: Icons.map_outlined,
+        activeIcon: Icons.map_rounded,
+        label: 'Mapa',
+      ),
+      (
+        icon: Icons.history_rounded,
+        activeIcon: Icons.history_rounded,
+        label: 'Historija',
+      ),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(36),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(36),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.72),
-              borderRadius: BorderRadius.circular(36),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.85),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              children: List.generate(items.length, (index) {
-                final isActive = index == _selectedTab;
-                final color = isActive ? _iosBlue : _iosLabel;
-
-                return Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _selectedTab = index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isActive
-                            ? Colors.black.withValues(alpha: 0.06)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(28),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isActive
-                                ? items[index].activeIcon
-                                : items[index].icon,
-                            color: color,
-                            size: 22,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            items[index].label,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: isActive
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                              color: color,
-                            ),
-                          ),
+    return LiquidGlassSurface(
+      borderRadius: 38,
+      blurSigma: 28,
+      tintColor: Colors.white,
+      tintOpacity: 0.56,
+      padding: const EdgeInsets.all(6),
+      child: SizedBox(
+        height: 58,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final tabWidth = constraints.maxWidth / items.length;
+            return Stack(
+              children: [
+                // Gliding Liquid Glass droplet pill behind the active tab
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutBack,
+                  left: _selectedTab * tabWidth,
+                  top: 0,
+                  bottom: 0,
+                  width: tabWidth,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.85),
+                          const Color(0xFFE8F1FF).withValues(alpha: 0.55),
                         ],
                       ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _iosBlue.withValues(alpha: 0.12),
+                          blurRadius: 12,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              }),
-            ),
-          ),
+                ),
+
+                // Tab icons & labels
+                Row(
+                  children: List.generate(items.length, (index) {
+                    final isActive = index == _selectedTab;
+                    final color = isActive ? _iosBlue : _iosLabel;
+
+                    return Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() => _selectedTab = index),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedScale(
+                                scale: isActive ? 1.08 : 1.0,
+                                duration: const Duration(milliseconds: 200),
+                                child: Icon(
+                                  isActive
+                                      ? items[index].activeIcon
+                                      : items[index].icon,
+                                  color: color,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                items[index].label,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: isActive
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

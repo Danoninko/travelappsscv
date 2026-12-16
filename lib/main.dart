@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:material_ui/material_ui.dart';
 import 'atrakcije_screen.dart';
+import 'liquid_glass.dart';
 
 void main() {
   runApp(const MojaAplikacija());
@@ -11,9 +12,38 @@ class MojaAplikacija extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: PocetniEkran(),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: const Color(0xFF007AFF),
+      ),
+      home: const PocetniEkran(),
+    );
+  }
+}
+
+/// Soft luminous backdrop so Liquid Glass panels refract subtle color depth.
+class _LiquidGlassBackdrop extends StatelessWidget {
+  final Widget child;
+
+  const _LiquidGlassBackdrop({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFEAF3FF),
+            Color(0xFFF6F8FC),
+            Color(0xFFE6EEFF),
+          ],
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -28,43 +58,80 @@ class PocetniEkran extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Moja aplikacija'),
-        backgroundColor: Colors.blue,
+        title: const Text(
+          'Moja aplikacija',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF1C1C1E),
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
       ),
-
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-
-            // SLIKA
-            Image.asset(
-              'lib/assets/dd.png',
-              width: 200,
-              height: 150,
-              fit: BoxFit.contain,
-            ),
-
-
-            // RAZMAK IZMEĐU SLIKE I DUGMETA
-            const SizedBox(height: 20),
-
-            // DUGME ZA OTVARANJE DRUGOG EKRANA
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const PrijavaEkran(),
+      body: _LiquidGlassBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: LiquidGlassSurface(
+                  borderRadius: 32,
+                  blurSigma: 28,
+                  tintOpacity: 0.64,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 34,
                   ),
-                );
-              },
-              child: const Text('Klikni'),
-            ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // SLIKA
+                      Image.asset(
+                        'lib/assets/dd.png',
+                        width: 200,
+                        height: 150,
+                        fit: BoxFit.contain,
+                      ),
 
-          ],
+                      // RAZMAK IZMEĐU SLIKE I DUGMETA
+                      const SizedBox(height: 28),
+
+                      // DUGME ZA OTVARANJE DRUGOG EKRANA
+                      LiquidGlassButton(
+                        tintColor: const Color(0xFF007AFF),
+                        tintOpacity: 0.82,
+                        darkStyle: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 42,
+                          vertical: 14,
+                        ),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            CupertinoPageRoute(
+                              builder: (context) => const PrijavaEkran(),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'Klikni',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -79,12 +146,10 @@ class PrijavaEkran extends StatefulWidget {
   const PrijavaEkran({super.key});
 
   @override
-  State<PrijavaEkran> createState() =>
-      _PrijavaEkranState();
+  State<PrijavaEkran> createState() => _PrijavaEkranState();
 }
 
 class _PrijavaEkranState extends State<PrijavaEkran> {
-
   final korisnikController = TextEditingController();
   final lozinkaController = TextEditingController();
 
@@ -107,8 +172,7 @@ class _PrijavaEkranState extends State<PrijavaEkran> {
         poruka = 'Lozinka je obavezna!';
       } else if (!prihvaceniUslovi) {
         poruka = 'Morate prihvatiti uslove korištenja!';
-      } else if (korisnik == 'admin' &&
-          lozinka == '2026') {
+      } else if (korisnik == 'admin' && lozinka == '2026') {
         poruka = '';
         uspjesnaPrijava = true;
       } else {
@@ -136,103 +200,149 @@ class _PrijavaEkranState extends State<PrijavaEkran> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Prijava korisnika'),
-        backgroundColor: Colors.blue,
+        title: const Text(
+          'Prijava korisnika',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF1C1C1E),
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
       ),
+      body: _LiquidGlassBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: LiquidGlassSurface(
+                  borderRadius: 32,
+                  blurSigma: 28,
+                  tintOpacity: 0.66,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // NASLOV
+                      const Text(
+                        'Prijavite se',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1C1C1E),
+                        ),
+                      ),
 
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+                      const SizedBox(height: 22),
 
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+                      // KORISNIČKO IME
+                      TextField(
+                        controller: korisnikController,
+                        decoration: InputDecoration(
+                          labelText: 'Korisničko ime',
+                          filled: true,
+                          fillColor: Colors.white.withValues(alpha: 0.72),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: Colors.black.withValues(alpha: 0.08),
+                            ),
+                          ),
+                        ),
+                      ),
 
-              // NASLOV
-              const Text(
-                'Prijavite se',
-                style: TextStyle(
-                  fontSize: 24,
-                  color: Colors.black,
-                ),
-              ),
+                      const SizedBox(height: 14),
 
-              const SizedBox(height: 20),
+                      // LOZINKA
+                      TextField(
+                        controller: lozinkaController,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          labelText: 'Lozinka',
+                          filled: true,
+                          fillColor: Colors.white.withValues(alpha: 0.72),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: Colors.black.withValues(alpha: 0.08),
+                            ),
+                          ),
+                        ),
+                      ),
 
-              // KORISNIČKO IME
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 300,
-                ),
-                child: TextField(
-                  controller: korisnikController,
-                  decoration: const InputDecoration(
-                    labelText: 'Korisničko ime',
-                    border: OutlineInputBorder(),
+                      const SizedBox(height: 8),
+
+                      // PRIHVATANJE USLOVA
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Prihvatam uslove korištenja',
+                          style: TextStyle(fontSize: 14),
+                        ),
+                        value: prihvaceniUslovi,
+                        onChanged: (novaVrijednost) {
+                          setState(() {
+                            prihvaceniUslovi = novaVrijednost ?? false;
+                          });
+                        },
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // DUGME ZA PRIJAVU
+                      LiquidGlassButton(
+                        tintColor: const Color(0xFF007AFF),
+                        tintOpacity: 0.84,
+                        darkStyle: true,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 42,
+                          vertical: 14,
+                        ),
+                        onPressed: provjeriPrijavu,
+                        child: const Text(
+                          'Prijavi se',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
+                      if (poruka.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          poruka,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
-
-              const SizedBox(height: 15),
-
-              // LOZINKA
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 300,
-                ),
-                child: TextField(
-                  controller: lozinkaController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Lozinka',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // PRIHVATANJE USLOVA
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 300,
-                ),
-                child: CheckboxListTile(
-                  title: const Text(
-                    'Prihvatam uslove korištenja',
-                  ),
-                  value: prihvaceniUslovi,
-                  onChanged: (novaVrijednost) {
-                    setState(() {
-                      prihvaceniUslovi =
-                          novaVrijednost ?? false;
-                    });
-                  },
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // DUGME ZA PRIJAVU
-              ElevatedButton(
-                onPressed: provjeriPrijavu,
-                child: const Text('Prijavi se'),
-              ),
-
-              const SizedBox(height: 20),
-
-              // PORUKA O PRIJAVI
-              Text(
-                poruka,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  color: Colors.red,
-                ),
-              ),
-
-            ],
+            ),
           ),
         ),
       ),
