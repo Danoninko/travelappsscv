@@ -88,6 +88,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   icon: _showSearch
                       ? CupertinoIcons.xmark
                       : CupertinoIcons.search,
+                  sfSymbol: _showSearch ? 'xmark' : 'magnifyingglass',
                   iconSize: 19,
                   tooltip: _showSearch ? 'Zatvori pretragu' : 'Pretraži',
                   onPressed: _toggleSearch,
@@ -241,6 +242,7 @@ class _FeaturedAttractionCard extends StatelessWidget {
                 left: 14,
                 child: LiquidGlassSurface(
                   darkStyle: true,
+                  clearStyle: true,
                   borderRadius: 999,
                   blurSigma: 18,
                   tintColor: Colors.black,
@@ -271,6 +273,7 @@ class _FeaturedAttractionCard extends StatelessWidget {
                 right: 12,
                 child: LiquidGlassIconButton(
                   icon: CupertinoIcons.info,
+                  sfSymbol: 'info',
                   iconSize: 17,
                   size: 32,
                   iconColor: Colors.white,

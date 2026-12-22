@@ -43,12 +43,14 @@ class AttractionDetailScreen extends StatelessWidget {
                 children: [
                   LiquidGlassIconButton(
                     icon: CupertinoIcons.chevron_back,
+                    sfSymbol: 'chevron.left',
                     iconSize: 19,
                     tooltip: 'Nazad',
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   LiquidGlassIconButton(
                     icon: CupertinoIcons.search,
+                    sfSymbol: 'magnifyingglass',
                     iconSize: 19,
                     tooltip: 'Pretraži',
                     onPressed: () => Navigator.of(context).popUntil(
@@ -90,6 +92,7 @@ class AttractionDetailScreen extends StatelessWidget {
                       icon: isSaved
                           ? CupertinoIcons.bookmark_fill
                           : CupertinoIcons.bookmark,
+                      sfSymbol: isSaved ? 'bookmark.fill' : 'bookmark',
                       iconSize: 18,
                       size: 38,
                       iconColor: isSaved ? const Color(0xFFFFD60A) : Colors.white,
@@ -205,6 +208,11 @@ class AttractionDetailScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                   Center(
                     child: LiquidGlassButton(
+                      label: 'Prikaži na mapi',
+                      sfSymbol: 'map.fill',
+                      prominent: true,
+                      width: 230,
+                      height: 50,
                       tintColor: _iosBlue,
                       tintOpacity: 0.90,
                       darkStyle: true,

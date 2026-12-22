@@ -231,6 +231,7 @@ class _MapScreenState extends State<MapScreen> {
                   icon: _showSearch
                       ? CupertinoIcons.xmark
                       : CupertinoIcons.search,
+                  sfSymbol: _showSearch ? 'xmark' : 'magnifyingglass',
                   iconSize: 19,
                   tintOpacity: 0.80,
                   tooltip: _showSearch ? 'Zatvori pretragu' : 'Pretraži mapu',
@@ -283,6 +284,7 @@ class _MapScreenState extends State<MapScreen> {
                         children: [
                           LiquidGlassIconButton(
                             icon: CupertinoIcons.xmark,
+                            sfSymbol: 'xmark',
                             iconSize: 17,
                             size: 38,
                             tintOpacity: 0.76,
@@ -339,6 +341,11 @@ class _MapScreenState extends State<MapScreen> {
               left: 18,
               top: topPadding + 10,
               child: LiquidGlassButton(
+                label: 'Atrakcije',
+                sfSymbol: 'list.bullet',
+                prominent: true,
+                width: 132,
+                height: 40,
                 tintColor: _iosBlue,
                 tintOpacity: 0.85,
                 darkStyle: true,

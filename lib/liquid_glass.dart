@@ -1,10 +1,16 @@
 import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'platform_ios_check.dart';
 
-/// iOS 27-inspired Liquid Glass surface with backdrop blur, directional
-/// specular rim refraction, and translucent inner lens sheen.
+/// True only on physical iOS devices & iOS Simulators (false on Web, Windows,
+/// and non-iOS tests), enabling authentic Apple UIKit Liquid Glass views.
+bool get useNativeAppleLiquidGlass => !kIsWeb && isRealIosDevice;
+
+/// Native Apple iOS 26+ `UIGlassEffect` surface via `UiKitView`, with a clean
+/// translucent Flutter fallback on Web/Windows/tests.
 class LiquidGlassSurface extends StatelessWidget {
   final Widget child;
   final double borderRadius;
@@ -14,6 +20,8 @@ class LiquidGlassSurface extends StatelessWidget {
   final Color tintColor;
   final double tintOpacity;
   final bool darkStyle;
+  final bool clearStyle;
+  final bool isInteractive;
   final List<BoxShadow>? shadows;
   final double rimWidth;
 
@@ -27,6 +35,8 @@ class LiquidGlassSurface extends StatelessWidget {
     this.tintColor = Colors.white,
     this.tintOpacity = 0.58,
     this.darkStyle = false,
+    this.clearStyle = false,
+    this.isInteractive = false,
     this.shadows,
     this.rimWidth = 1.25,
   });
@@ -37,6 +47,44 @@ class LiquidGlassSurface extends StatelessWidget {
     final resolvedRadius =
         (customBorderRadius ?? BorderRadius.circular(borderRadius))
             .resolve(textDirection);
+
+    if (useNativeAppleLiquidGlass) {
+      final isCapsule = customBorderRadius == null && borderRadius >= 100;
+      final topOnly = customBorderRadius != null &&
+          resolvedRadius.topLeft.x > 0 &&
+          resolvedRadius.bottomLeft.x == 0 &&
+          resolvedRadius.bottomRight.x == 0;
+      final effectiveRadius = topOnly ? resolvedRadius.topLeft.x : borderRadius;
+
+      final tintArg = clearStyle || (tintColor == Colors.white && !darkStyle)
+          ? null
+          : tintColor.withValues(alpha: tintOpacity.clamp(0.0, 0.45)).toARGB32();
+
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: UiKitView(
+                viewType: 'travelapp/native_glass_surface',
+                creationParamsCodec: const StandardMessageCodec(),
+                creationParams: <String, Object?>{
+                  'style': clearStyle ? 'clear' : 'regular',
+                  'isInteractive': isInteractive,
+                  'isCapsule': isCapsule,
+                  'topOnly': topOnly,
+                  'cornerRadius': effectiveRadius,
+                  'tintArgb': tintArg,
+                },
+              ),
+            ),
+          ),
+          Padding(
+            padding: padding ?? EdgeInsets.zero,
+            child: child,
+          ),
+        ],
+      );
+    }
 
     final effectiveShadows = shadows ??
         [
@@ -80,8 +128,9 @@ class LiquidGlassSurface extends StatelessWidget {
                       ? [
                           Colors.white.withValues(alpha: 0.24),
                           tintColor.withValues(alpha: tintOpacity),
-                          Color.lerp(tintColor, Colors.black, 0.22)!
-                              .withValues(alpha: (tintOpacity + 0.06).clamp(0.0, 1.0)),
+                          Color.lerp(tintColor, Colors.black, 0.22)!.withValues(
+                            alpha: (tintOpacity + 0.06).clamp(0.0, 1.0),
+                          ),
                         ]
                       : [
                           Colors.white.withValues(
@@ -104,8 +153,6 @@ class LiquidGlassSurface extends StatelessWidget {
   }
 }
 
-/// Draws a directional specular highlight border mimicking iOS 27 Liquid Glass
-/// edge refraction (bright top-left glint, cool prismatic bottom-right rim).
 class _LiquidGlassRimPainter extends CustomPainter {
   final BorderRadius borderRadius;
   final bool darkStyle;
@@ -154,11 +201,16 @@ class _LiquidGlassRimPainter extends CustomPainter {
   }
 }
 
-/// Interactive Liquid Glass capsule button with tactile press scaling and
-/// light haptic feedback.
+/// Interactive native Apple `UIButton.Configuration.glass()` / `.prominentGlass()`
+/// capsule button on iOS, with a responsive Flutter fallback elsewhere.
 class LiquidGlassButton extends StatefulWidget {
   final VoidCallback onPressed;
-  final Widget child;
+  final Widget? child;
+  final String? label;
+  final String? sfSymbol;
+  final bool prominent;
+  final double? width;
+  final double height;
   final double borderRadius;
   final EdgeInsetsGeometry padding;
   final Color tintColor;
@@ -170,7 +222,12 @@ class LiquidGlassButton extends StatefulWidget {
   const LiquidGlassButton({
     super.key,
     required this.onPressed,
-    required this.child,
+    this.child,
+    this.label,
+    this.sfSymbol,
+    this.prominent = false,
+    this.width,
+    this.height = 50,
     this.borderRadius = 999,
     this.padding = const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
     this.tintColor = Colors.white,
@@ -189,6 +246,34 @@ class _LiquidGlassButtonState extends State<LiquidGlassButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (useNativeAppleLiquidGlass &&
+        (widget.label != null || widget.sfSymbol != null)) {
+      return SizedBox(
+        width: widget.width ?? double.infinity,
+        height: widget.height,
+        child: _NativeGlassButton(
+          title: widget.label,
+          sfSymbol: widget.sfSymbol,
+          iconSize: 16,
+          prominent: widget.prominent,
+          tintColor: widget.prominent ? widget.tintColor : null,
+          foregroundColor:
+              widget.prominent ? Colors.white : const Color(0xFF1C1C1E),
+          onPressed: widget.onPressed,
+        ),
+      );
+    }
+
+    final content = widget.child ??
+        Text(
+          widget.label ?? '',
+          style: TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w600,
+            color: widget.darkStyle ? Colors.white : const Color(0xFF1C1C1E),
+          ),
+        );
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => setState(() => _pressed = true),
@@ -209,18 +294,19 @@ class _LiquidGlassButtonState extends State<LiquidGlassButton> {
           tintColor: widget.tintColor,
           tintOpacity: widget.tintOpacity,
           darkStyle: widget.darkStyle,
+          isInteractive: true,
           shadows: widget.shadows,
-          child: widget.child,
+          child: content,
         ),
       ),
     );
   }
 }
 
-/// Fixed-size circular Liquid Glass toolbar button for search, back, close,
-/// bookmark, and account actions.
+/// Fixed-size circular native Apple Liquid Glass icon button.
 class LiquidGlassIconButton extends StatelessWidget {
   final IconData icon;
+  final String? sfSymbol;
   final VoidCallback onPressed;
   final double size;
   final double iconSize;
@@ -233,6 +319,7 @@ class LiquidGlassIconButton extends StatelessWidget {
   const LiquidGlassIconButton({
     super.key,
     required this.icon,
+    this.sfSymbol,
     required this.onPressed,
     this.size = 42,
     this.iconSize = 20,
@@ -243,35 +330,65 @@ class LiquidGlassIconButton extends StatelessWidget {
     this.tooltip,
   });
 
+  String _inferSfSymbol() {
+    if (sfSymbol != null) return sfSymbol!;
+    if (icon == CupertinoIcons.search) return 'magnifyingglass';
+    if (icon == CupertinoIcons.xmark) return 'xmark';
+    if (icon == CupertinoIcons.chevron_back) return 'chevron.left';
+    if (icon == CupertinoIcons.info) return 'info';
+    if (icon == CupertinoIcons.bookmark_fill) return 'bookmark.fill';
+    if (icon == CupertinoIcons.bookmark) return 'bookmark';
+    if (icon == CupertinoIcons.person_crop_circle) return 'person.crop.circle';
+    return 'circle';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final button = LiquidGlassButton(
-      borderRadius: 999,
-      padding: EdgeInsets.zero,
-      tintColor: tintColor,
-      tintOpacity: tintOpacity,
-      darkStyle: darkStyle,
-      shadows: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: darkStyle ? 0.22 : 0.08),
-          blurRadius: 16,
-          offset: const Offset(0, 5),
-        ),
-        BoxShadow(
-          color: Colors.white.withValues(alpha: darkStyle ? 0.08 : 0.55),
-          blurRadius: 1,
-          offset: const Offset(0, -0.5),
-        ),
-      ],
-      onPressed: onPressed,
-      child: SizedBox(
+    final Widget button;
+    if (useNativeAppleLiquidGlass) {
+      button = SizedBox(
         width: size,
         height: size,
-        child: Center(
-          child: Icon(icon, size: iconSize, color: iconColor),
+        child: _NativeGlassButton(
+          sfSymbol: _inferSfSymbol(),
+          iconSize: iconSize - 2,
+          prominent: false,
+          tintColor: darkStyle
+              ? tintColor.withValues(alpha: tintOpacity.clamp(0.0, 0.55))
+              : null,
+          foregroundColor: iconColor,
+          onPressed: onPressed,
         ),
-      ),
-    );
+      );
+    } else {
+      button = LiquidGlassButton(
+        borderRadius: 999,
+        padding: EdgeInsets.zero,
+        tintColor: tintColor,
+        tintOpacity: tintOpacity,
+        darkStyle: darkStyle,
+        shadows: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: darkStyle ? 0.22 : 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: darkStyle ? 0.08 : 0.55),
+            blurRadius: 1,
+            offset: const Offset(0, -0.5),
+          ),
+        ],
+        onPressed: onPressed,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Center(
+            child: Icon(icon, size: iconSize, color: iconColor),
+          ),
+        ),
+      );
+    }
 
     if (tooltip == null) return button;
     return Tooltip(
@@ -281,9 +398,77 @@ class LiquidGlassIconButton extends StatelessWidget {
   }
 }
 
-/// Liquid Glass segmented pill bar supporting both full-width equal segments
-/// (Screen 6: Historija | Zabilježeno) and horizontally scrollable category
-/// chips (Screen 1: Sve, Historija, Priroda, Kultura, Avantura).
+class _NativeGlassButton extends StatefulWidget {
+  final String? title;
+  final String? sfSymbol;
+  final double iconSize;
+  final bool prominent;
+  final Color? tintColor;
+  final Color? foregroundColor;
+  final VoidCallback onPressed;
+
+  const _NativeGlassButton({
+    this.title,
+    this.sfSymbol,
+    required this.iconSize,
+    required this.prominent,
+    this.tintColor,
+    this.foregroundColor,
+    required this.onPressed,
+  });
+
+  @override
+  State<_NativeGlassButton> createState() => _NativeGlassButtonState();
+}
+
+class _NativeGlassButtonState extends State<_NativeGlassButton> {
+  MethodChannel? _channel;
+
+  Map<String, Object?> _buildParams() => <String, Object?>{
+        'title': widget.title,
+        'sfSymbol': widget.sfSymbol,
+        'iconSize': widget.iconSize,
+        'prominent': widget.prominent,
+        'tintArgb': widget.tintColor?.toARGB32(),
+        'foregroundArgb': widget.foregroundColor?.toARGB32(),
+      };
+
+  void _onPlatformViewCreated(int viewId) {
+    final channel = MethodChannel('travelapp/native_glass_button_$viewId');
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'onPressed') {
+        widget.onPressed();
+      }
+    });
+    _channel = channel;
+  }
+
+  @override
+  void didUpdateWidget(covariant _NativeGlassButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.title != widget.title ||
+        oldWidget.sfSymbol != widget.sfSymbol ||
+        oldWidget.iconSize != widget.iconSize ||
+        oldWidget.prominent != widget.prominent ||
+        oldWidget.tintColor != widget.tintColor ||
+        oldWidget.foregroundColor != widget.foregroundColor) {
+      _channel?.invokeMethod<void>('update', _buildParams());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return UiKitView(
+      viewType: 'travelapp/native_glass_button',
+      creationParamsCodec: const StandardMessageCodec(),
+      creationParams: _buildParams(),
+      onPlatformViewCreated: _onPlatformViewCreated,
+    );
+  }
+}
+
+/// Native Apple iOS 26+ `UISegmentedControl` (sliding Liquid Glass capsule)
+/// on iOS, with a matching Flutter animated pill bar fallback elsewhere.
 class LiquidGlassSegmentedControl extends StatelessWidget {
   final List<String> labels;
   final int selectedIndex;
@@ -300,6 +485,19 @@ class LiquidGlassSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (useNativeAppleLiquidGlass) {
+      return SizedBox(
+        height: 36,
+        width: double.infinity,
+        child: _NativeSegmentedControl(
+          labels: labels,
+          selectedIndex: selectedIndex,
+          apportionsByContent: !fullWidth,
+          onChanged: onChanged,
+        ),
+      );
+    }
+
     if (fullWidth) {
       return LiquidGlassSurface(
         borderRadius: 999,
@@ -449,8 +647,65 @@ class LiquidGlassSegmentedControl extends StatelessWidget {
   }
 }
 
-/// Floating iOS 27 Liquid Glass bottom tab capsule matching the reference
-/// screens (`Otkrij`, `Mapa`, `Historija`).
+class _NativeSegmentedControl extends StatefulWidget {
+  final List<String> labels;
+  final int selectedIndex;
+  final bool apportionsByContent;
+  final ValueChanged<int> onChanged;
+
+  const _NativeSegmentedControl({
+    required this.labels,
+    required this.selectedIndex,
+    required this.apportionsByContent,
+    required this.onChanged,
+  });
+
+  @override
+  State<_NativeSegmentedControl> createState() =>
+      _NativeSegmentedControlState();
+}
+
+class _NativeSegmentedControlState extends State<_NativeSegmentedControl> {
+  MethodChannel? _channel;
+
+  void _onPlatformViewCreated(int viewId) {
+    final channel = MethodChannel('travelapp/native_segmented_control_$viewId');
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'onValueChanged') {
+        final index = call.arguments as int?;
+        if (index != null) {
+          widget.onChanged(index);
+        }
+      }
+    });
+    _channel = channel;
+  }
+
+  @override
+  void didUpdateWidget(covariant _NativeSegmentedControl oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _channel?.invokeMethod<void>('setSelectedIndex', widget.selectedIndex);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return UiKitView(
+      viewType: 'travelapp/native_segmented_control',
+      creationParamsCodec: const StandardMessageCodec(),
+      creationParams: <String, Object?>{
+        'labels': widget.labels,
+        'selectedIndex': widget.selectedIndex,
+        'apportionsByContent': widget.apportionsByContent,
+      },
+      onPlatformViewCreated: _onPlatformViewCreated,
+    );
+  }
+}
+
+/// Native Apple iOS 26+ floating Liquid Glass `UITabBar` on iOS, with a
+/// Flutter glass capsule fallback on Web/Windows/tests.
 class LiquidGlassTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -466,6 +721,17 @@ class LiquidGlassTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (useNativeAppleLiquidGlass) {
+      return SizedBox(
+        height: 74,
+        width: double.infinity,
+        child: _NativeTabBar(
+          currentIndex: currentIndex,
+          onTap: onTap,
+        ),
+      );
+    }
+
     const items = [
       (
         icon: Icons.auto_awesome_outlined,
@@ -592,6 +858,73 @@ class LiquidGlassTabBar extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _NativeTabBar extends StatefulWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _NativeTabBar({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  @override
+  State<_NativeTabBar> createState() => _NativeTabBarState();
+}
+
+class _NativeTabBarState extends State<_NativeTabBar> {
+  MethodChannel? _channel;
+
+  void _onPlatformViewCreated(int viewId) {
+    final channel = MethodChannel('travelapp/native_tab_bar_$viewId');
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'onTabSelected') {
+        final index = call.arguments as int?;
+        if (index != null) {
+          widget.onTap(index);
+        }
+      }
+    });
+    _channel = channel;
+  }
+
+  @override
+  void didUpdateWidget(covariant _NativeTabBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      _channel?.invokeMethod<void>('setSelectedIndex', widget.currentIndex);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return UiKitView(
+      viewType: 'travelapp/native_tab_bar',
+      creationParamsCodec: const StandardMessageCodec(),
+      creationParams: <String, Object?>{
+        'selectedIndex': widget.currentIndex,
+        'items': const [
+          {
+            'title': 'Otkrij',
+            'sfSymbol': 'sparkles',
+            'selectedSfSymbol': 'sparkles',
+          },
+          {
+            'title': 'Mapa',
+            'sfSymbol': 'map',
+            'selectedSfSymbol': 'map.fill',
+          },
+          {
+            'title': 'Historija',
+            'sfSymbol': 'clock.arrow.circlepath',
+            'selectedSfSymbol': 'clock.arrow.circlepath',
+          },
+        ],
+      },
+      onPlatformViewCreated: _onPlatformViewCreated,
     );
   }
 }

@@ -181,9 +181,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 ],
               ),
               Positioned(
-                left: 28,
-                right: 28,
-                bottom: 18,
+                left: useNativeAppleLiquidGlass ? 0 : 28,
+                right: useNativeAppleLiquidGlass ? 0 : 28,
+                bottom: useNativeAppleLiquidGlass ? 0 : 18,
                 child: SafeArea(
                   top: false,
                   child: LiquidGlassTabBar(

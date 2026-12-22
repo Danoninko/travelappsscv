@@ -137,6 +137,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 34),
             child: LiquidGlassButton(
+              label: 'Prijavi se',
+              prominent: false,
+              height: 50,
               tintColor: const Color(0xFFF2F2F7),
               tintOpacity: 0.90,
               borderRadius: 999,
@@ -165,6 +168,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 34),
             child: LiquidGlassButton(
+              label: 'Registriraj se',
+              prominent: true,
+              height: 50,
               tintColor: _iosBlue,
               tintOpacity: 0.92,
               darkStyle: true,
@@ -219,6 +225,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             LiquidGlassIconButton(
               icon: CupertinoIcons.person_crop_circle,
+              sfSymbol: 'person.crop.circle',
               iconSize: 22,
               size: 40,
               tooltip: 'Odjavi se',
@@ -338,6 +345,7 @@ class _AuthLiquidGlassSheetState extends State<_AuthLiquidGlassSheet> {
                   children: [
                     LiquidGlassIconButton(
                       icon: CupertinoIcons.xmark,
+                      sfSymbol: 'xmark',
                       iconSize: 16,
                       size: 36,
                       tooltip: 'Zatvori',
@@ -410,6 +418,9 @@ class _AuthLiquidGlassSheetState extends State<_AuthLiquidGlassSheet> {
                 ],
                 const SizedBox(height: 8),
                 LiquidGlassButton(
+                  label: widget.isRegister ? 'Kreiraj račun' : 'Nastavi',
+                  prominent: true,
+                  height: 50,
                   tintColor: const Color(0xFF007AFF),
                   tintOpacity: 0.92,
                   darkStyle: true,
