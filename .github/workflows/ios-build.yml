@@ -7,13 +7,13 @@ on:
 
 jobs:
   build-ios:
-    runs-on: xcode-27
+    runs-on: macos-26
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check Xcode 27 & iOS 27 SDK
+      - name: Check Xcode & iOS SDK
         run: |
           xcodebuild -version
           xcodebuild -showsdks | grep iphoneos
