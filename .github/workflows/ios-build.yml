@@ -7,14 +7,16 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check Xcode 26 version
-        run: xcodebuild -version
+      - name: Check Xcode 27 & iOS 27 SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
